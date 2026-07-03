@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Edit checklists | HumCommerce</title>
+<link rel="icon" href="/assets/favicon.png" />
+<link rel="stylesheet" href="/style.css" />
+<script>
+  (function(){
+    try {
+      var t = localStorage.getItem('humc_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch(e){}
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo" role="img" aria-label="HumCommerce"></div>
+      <div class="name">HumCommerce<small>Checklist editor</small></div>
+    </div>
+    <button class="toggle" id="theme-toggle" aria-label="Toggle light and dark mode" title="Toggle theme">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+  </div>
+
+  <p class="eyebrow">Editor</p>
+  <h1>Edit checklists</h1>
+  <p class="lede">Add, edit, reorder, or remove items. Changes go live for everyone once you save. You are signed in via company SSO.</p>
+
+  <div id="signed-in" class="meta" style="margin-bottom:16px;"></div>
+  <div id="notice"></div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+    <input class="field" id="meta-field" placeholder="List subtitle (owner, reviewer, status)" style="max-width:60%;" />
+    <button class="btn ghost" id="add-item">+ Add item</button>
+  </div>
+
+  <div id="editor"></div>
+
+  <div class="foot" style="justify-content:flex-end; gap:10px;">
+    <a href="/" style="margin-right:auto;">View live checklist</a>
+    <button class="btn ghost" id="reload">Discard changes</button>
+    <button class="btn primary" id="save">Save changes</button>
+  </div>
+</div>
+
+<script>
+const TRASH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+const UP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`;
+const DOWN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+const toggle = document.getElementById('theme-toggle');
+toggle.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('humc_theme', next); } catch(e){}
+});
+
+let data = null;
+let current = null;
+
+function notice(msg, kind) {
+  document.getElementById("notice").innerHTML =
+    msg ? `<div class="notice ${kind}">${escapeHtml(msg)}</div>` : "";
+}
+
+function renderTabs() {
+  const el = document.getElementById("tabs");
+  el.innerHTML = data.lists.map(l =>
+    `<button class="tab ${l.id === current ? "active" : ""}" data-id="${l.id}">${escapeHtml(l.label)}</button>`
+  ).join("");
+  el.querySelectorAll(".tab").forEach(b =>
+    b.addEventListener("click", () => { syncFromDom(); current = b.dataset.id; render(); })
+  );
+}
+
+function list() { return data.lists.find(l => l.id === current); }
+
+function render() {
+  renderTabs();
+  document.getElementById("meta-field").value = list().meta || "";
+  const el = document.getElementById("editor");
+  el.innerHTML = list().items.map((it, i) => `
+    <div class="editor-item" data-idx="${i}">
+      <div class="editor-row">
+        <span class="label">Title</span>
+        <input class="field it-title" value="${escapeAttr(it.title)}" />
+      </div>
+      <div class="editor-row" style="align-items:flex-start;">
+        <span class="label">Detail</span>
+        <textarea class="field it-desc" rows="2">${escapeHtml(it.description || "")}</textarea>
+      </div>
+      <div class="editor-actions">
+        <button class="icon-btn" data-up="${i}" title="Move up">${UP}</button>
+        <button class="icon-btn" data-down="${i}" title="Move down">${DOWN}</button>
+        <button class="icon-btn" data-del="${i}" title="Delete" style="margin-left:auto;color:var(--danger)">${TRASH}</button>
+      </div>
+    </div>
+  `).join("");
+
+  el.querySelectorAll("[data-up]").forEach(b => b.onclick = () => move(+b.dataset.up, -1));
+  el.querySelectorAll("[data-down]").forEach(b => b.onclick = () => move(+b.dataset.down, 1));
+  el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => del(+b.dataset.del));
+}
+
+function syncFromDom() {
+  const l = list();
+  l.meta = document.getElementById("meta-field").value.trim();
+  document.querySelectorAll(".editor-item").forEach((row, i) => {
+    if (!l.items[i]) return;
+    l.items[i].title = row.querySelector(".it-title").value.trim();
+    l.items[i].description = row.querySelector(".it-desc").value.trim();
+  });
+}
+
+function move(i, dir) {
+  syncFromDom();
+  const items = list().items;
+  const j = i + dir;
+  if (j < 0 || j >= items.length) return;
+  [items[i], items[j]] = [items[j], items[i]];
+  render();
+}
+
+function del(i) {
+  syncFromDom();
+  if (!confirm("Delete this item?")) return;
+  list().items.splice(i, 1);
+  render();
+}
+
+document.getElementById("add-item").onclick = () => {
+  syncFromDom();
+  const id = current + "_" + Math.random().toString(36).slice(2, 8);
+  list().items.push({ id, title: "New item", description: "" });
+  render();
+};
+
+document.getElementById("reload").onclick = () => load(true);
+
+document.getElementById("save").onclick = async () => {
+  syncFromDom();
+  const btn = document.getElementById("save");
+  btn.classList.add("spin");
+  notice("", "");
+  try {
+    const r = await fetch("/api/checklist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lists: data.lists })
+    });
+    const out = await r.json();
+    if (!r.ok) throw new Error(out.error || "Save failed");
+    notice("Saved. Live for everyone now.", "ok");
+  } catch (e) {
+    notice("Could not save: " + e.message, "err");
+  } finally {
+    btn.classList.remove("spin");
+  }
+};
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
+
+async function load(fresh) {
+  try {
+    const r = await fetch("/api/checklist", { cache: "no-store" });
+    data = await r.json();
+    current = data.lists[0]?.id;
+    render();
+    if (data.updatedBy) {
+      document.getElementById("signed-in").textContent = "Last saved by " + data.updatedBy;
+    }
+    if (fresh) notice("Reverted to the last saved version.", "ok");
+  } catch (e) {
+    notice("Could not load the checklist.", "err");
+  }
+}
+load();
+</script>
+</body>
+</html>
