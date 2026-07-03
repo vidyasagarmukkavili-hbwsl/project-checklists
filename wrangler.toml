@@ -6,6 +6,6 @@ compatibility_date = "2024-11-01"
 # Replace the id below with the namespace id you create in step 3 of the README.
 # (If you create and bind the namespace through the Cloudflare dashboard instead,
 #  you can leave this file's kv_namespaces block out entirely.)
-[[kv_namespaces]]
-binding = "CHECKLIST_KV"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+# [[kv_namespaces]]
+# binding = "CHECKLIST_KV"
+# id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
