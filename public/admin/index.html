@@ -153,7 +153,7 @@ document.getElementById("save").onclick = async () => {
   btn.classList.add("spin");
   notice("", "");
   try {
-    const r = await fetch("/api/checklist", {
+    const r = await fetch("/admin/save", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ lists: data.lists })
