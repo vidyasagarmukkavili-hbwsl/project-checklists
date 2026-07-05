@@ -21,7 +21,7 @@
   <div class="topbar">
     <div class="brand">
       <div class="logo" role="img" aria-label="HumCommerce"></div>
-      <div class="name">HumCommerce<small>Hyva CoE Checklists</small></div>
+      <div class="name">HumCommerce<small>Engineering checklists</small></div>
     </div>
     <button class="toggle" id="theme-toggle" aria-label="Toggle light and dark mode" title="Toggle theme">
       <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -132,11 +132,15 @@ function escapeHtml(s) {
 async function load() {
   try {
     const r = await fetch("/api/checklist", { cache: "no-store" });
-    data = await r.json();
+    const raw = await r.json();
+    // Adapter: the render code below uses lists[].label; map v2 projects[].name
+    // onto that shape so the current UI keeps working without a rewrite.
+    data = { lists: (raw.projects || []).map(p => ({ id: p.id, label: p.name, meta: p.meta, items: p.items })) };
+    data.updatedAt = raw.updatedAt;
     current = data.lists[0]?.id;
-    if (data.updatedAt) {
+    if (raw.updatedAt) {
       document.getElementById("stamp").textContent =
-        "Updated " + new Date(data.updatedAt).toLocaleDateString();
+        "Updated " + new Date(raw.updatedAt).toLocaleDateString();
     }
     renderAll();
   } catch (e) {
