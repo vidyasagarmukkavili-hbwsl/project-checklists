@@ -186,3 +186,133 @@ input.field:focus, textarea.field:focus { outline: 2px solid var(--highlight-sof
 .icon-btn svg { width: 15px; height: 15px; }
 
 .spin { opacity: 0.5; pointer-events: none; }
+
+/* ============================================================
+   Phase 2 additions: profile, toast, sidebar, drag, FAQ, confetti
+   ============================================================ */
+
+/* --- Header nav link (Troubleshooting FAQs) --- */
+.nav-links { display: flex; align-items: center; gap: 20px; }
+.nav-link {
+  font-size: 13.5px; color: var(--ink-soft); text-decoration: none;
+  padding: 6px 0; border-bottom: 2px solid transparent;
+}
+.nav-link:hover { color: var(--ink); }
+.nav-link.active { color: var(--ink); border-bottom-color: var(--highlight); font-weight: 500; }
+
+/* --- Admin lock badge --- */
+.lock-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: ui-monospace, Menlo, monospace; font-size: 11px;
+  color: var(--ink-faint); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
+}
+.lock-badge svg { width: 12px; height: 12px; }
+
+/* --- Profile (top-right of admin) --- */
+.profile { position: relative; }
+.profile-btn {
+  display: flex; align-items: center; gap: 9px; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: 999px; padding: 4px 12px 4px 4px;
+}
+.profile-btn:hover { border-color: var(--accent); }
+.avatar {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  background: var(--accent); color: #ECF4F9;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; overflow: hidden;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-name { font-size: 13px; color: var(--ink); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 40;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: 12px; padding: 14px; min-width: 240px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.12); display: none;
+}
+.profile-menu.open { display: block; }
+.profile-menu .pm-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.profile-menu .pm-email { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; word-break: break-all; }
+.profile-menu .pm-row { display: flex; align-items: center; gap: 11px; }
+.profile-menu .pm-avatar { width: 40px; height: 40px; }
+.profile-menu .pm-divider { height: 1px; background: var(--line); margin: 12px 0; }
+.profile-menu .pm-signout {
+  display: block; text-align: center; font-size: 13px; color: var(--ink-soft);
+  text-decoration: none; padding: 8px; border: 1px solid var(--line); border-radius: 8px;
+}
+.profile-menu .pm-signout:hover { border-color: var(--danger); color: var(--danger); }
+
+/* --- Toast (top-right, slides in/out, timer bar) --- */
+.toast-wrap {
+  position: fixed; top: 20px; right: 20px; z-index: 100;
+  display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+}
+.toast {
+  pointer-events: auto; min-width: 260px; max-width: 340px;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.14);
+  overflow: hidden; transform: translateX(400px); opacity: 0;
+  transition: transform 0.32s cubic-bezier(0.16,1,0.3,1), opacity 0.32s;
+}
+.toast.show { transform: translateX(0); opacity: 1; }
+.toast-body { display: flex; align-items: flex-start; gap: 11px; padding: 13px 15px; }
+.toast-icon { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; }
+.toast.ok .toast-icon { color: var(--done); }
+.toast.err .toast-icon { color: var(--danger); }
+.toast-text { font-size: 13.5px; color: var(--ink); line-height: 1.45; }
+.toast-timer { height: 3px; background: var(--highlight); width: 100%; transform-origin: left; }
+.toast.ok .toast-timer { background: var(--done); }
+.toast.err .toast-timer { background: var(--danger); }
+
+/* --- Admin layout with left sidebar --- */
+.admin-shell { display: flex; gap: 28px; align-items: flex-start; }
+.admin-nav {
+  flex-shrink: 0; width: 180px; position: sticky; top: 24px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.admin-nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 10px 12px; border-radius: 9px; border: 1px solid transparent;
+  background: none; cursor: pointer; font-family: inherit; font-size: 14px;
+  color: var(--ink-soft); text-align: left;
+}
+.admin-nav-item:hover { background: var(--surface-2); color: var(--ink); }
+.admin-nav-item.active { background: var(--surface); border-color: var(--line-strong); color: var(--ink); font-weight: 500; }
+.admin-nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+.admin-main { flex: 1; min-width: 0; }
+@media (max-width: 720px) {
+  .admin-shell { flex-direction: column; }
+  .admin-nav { width: 100%; flex-direction: row; position: static; overflow-x: auto; }
+}
+
+/* --- Drag and drop --- */
+.drag-item { cursor: grab; }
+.drag-item.dragging { opacity: 0.4; cursor: grabbing; }
+.drag-item.drag-over { border-color: var(--highlight); box-shadow: 0 0 0 2px var(--highlight-soft); }
+.drag-handle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; color: var(--ink-faint); cursor: grab; flex-shrink: 0;
+}
+.drag-handle:hover { color: var(--ink); }
+.drag-handle svg { width: 16px; height: 16px; }
+
+/* --- FAQ table (public) --- */
+.faq-group-title {
+  font-family: ui-monospace, Menlo, monospace; font-size: 12px;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+  margin: 28px 0 12px; padding-left: 9px; border-left: 3px solid var(--highlight);
+}
+.faq-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+.faq-table th {
+  text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--ink-faint); font-weight: 600; padding: 8px 14px; border-bottom: 1px solid var(--line-strong);
+}
+.faq-table td { padding: 13px 14px; font-size: 14px; color: var(--ink); vertical-align: top; border-bottom: 1px solid var(--line); line-height: 1.55; }
+.faq-table tr:last-child td { border-bottom: none; }
+.faq-table .col-symptom { width: 45%; color: var(--ink); }
+.faq-table .col-action { color: var(--ink-soft); }
+.faq-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+
+/* --- Confetti --- */
+.confetti-piece { position: fixed; top: -12px; z-index: 200; pointer-events: none; border-radius: 1px; }

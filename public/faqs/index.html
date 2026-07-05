@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Troubleshooting FAQs | HumCommerce</title>
+<link rel="icon" href="/assets/favicon.png" />
+<link rel="stylesheet" href="/style.css" />
+<script>
+  (function(){
+    try {
+      var t = localStorage.getItem('humc_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch(e){}
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo" role="img" aria-label="HumCommerce"></div>
+      <div class="name">HumCommerce<small>Hyva CoE Checklists</small></div>
+    </div>
+    <div class="nav-links">
+      <a class="nav-link" href="/">Checklists</a>
+      <a class="nav-link active" href="/faqs/">Troubleshooting FAQs</a>
+      <button class="toggle" id="theme-toggle" aria-label="Toggle light and dark mode" title="Toggle theme">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <p class="eyebrow">Knowledge base</p>
+  <h1>Troubleshooting FAQs</h1>
+  <p class="lede">Common symptoms and the recommended action for each. A quick reference for improving site performance and resolving frequent issues.</p>
+
+  <div id="faqs"></div>
+
+  <div class="foot">
+    <span id="stamp"></span>
+    <a href="/admin/">Edit FAQs</a>
+  </div>
+</div>
+
+<script>
+const toggle = document.getElementById('theme-toggle');
+toggle.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('humc_theme', next); } catch(e){}
+});
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function render(data) {
+  const root = document.getElementById("faqs");
+  if (!data.groups || !data.groups.length) {
+    root.innerHTML = `<div class="notice">No FAQs have been added yet.</div>`;
+    return;
+  }
+  root.innerHTML = data.groups.map(g => {
+    if (!g.faqs || !g.faqs.length) return "";
+    const rows = g.faqs.map(f => `
+      <tr>
+        <td class="col-symptom">${escapeHtml(f.symptom)}</td>
+        <td class="col-action">${escapeHtml(f.action)}</td>
+      </tr>`).join("");
+    return `
+      <div class="faq-group-title">${escapeHtml(g.name)}</div>
+      <div class="faq-card">
+        <table class="faq-table">
+          <thead><tr><th class="col-symptom">Symptom</th><th class="col-action">Action</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  }).join("");
+}
+
+async function load() {
+  try {
+    const r = await fetch("/api/faqs", { cache: "no-store" });
+    const data = await r.json();
+    if (data.updatedAt) {
+      document.getElementById("stamp").textContent =
+        "Updated " + new Date(data.updatedAt).toLocaleDateString();
+    }
+    render(data);
+  } catch (e) {
+    document.getElementById("faqs").innerHTML =
+      `<div class="notice err">Could not load the FAQs. Refresh to try again.</div>`;
+  }
+}
+load();
+</script>
+</body>
+</html>

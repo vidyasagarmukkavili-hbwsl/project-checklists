@@ -6,6 +6,7 @@
 <title>Project checklists | HumCommerce</title>
 <link rel="icon" href="/assets/favicon.png" />
 <link rel="stylesheet" href="/style.css" />
+<script src="/confetti.js" defer></script>
 <script>
   (function(){
     try {
@@ -21,12 +22,16 @@
   <div class="topbar">
     <div class="brand">
       <div class="logo" role="img" aria-label="HumCommerce"></div>
-      <div class="name">HumCommerce<small>Engineering checklists</small></div>
+      <div class="name">HumCommerce<small>Hyva CoE Checklists</small></div>
     </div>
-    <button class="toggle" id="theme-toggle" aria-label="Toggle light and dark mode" title="Toggle theme">
-      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-    </button>
+    <div class="nav-links">
+      <a class="nav-link active" href="/">Checklists</a>
+      <a class="nav-link" href="/faqs/">Troubleshooting FAQs</a>
+      <button class="toggle" id="theme-toggle" aria-label="Toggle light and dark mode" title="Toggle theme">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
   </div>
 
   <p class="eyebrow">Best practices</p>
@@ -66,9 +71,13 @@ function ticks() {
   try { return JSON.parse(localStorage.getItem("humc_ticks") || "{}"); }
   catch (e) { return {}; }
 }
-function saveTick(id, on) {
+// Ticks are keyed by "projectId:itemId" because item ids are integers unique
+// only within a project. Without the project prefix, item 1 in one project
+// would share a tick with item 1 in another.
+function tickKey(projectId, itemId) { return projectId + ":" + itemId; }
+function saveTick(key, on) {
   const t = ticks();
-  if (on) t[id] = true; else delete t[id];
+  if (on) t[key] = true; else delete t[key];
   localStorage.setItem("humc_ticks", JSON.stringify(t));
 }
 
@@ -87,14 +96,14 @@ function renderList() {
   const t = ticks();
   document.getElementById("meta").textContent = list.meta || "";
 
-  const done = list.items.filter(i => t[i.id]).length;
+  const done = list.items.filter(i => t[tickKey(list.id, i.id)]).length;
   const total = list.items.length;
   document.getElementById("progress").textContent = `${done} of ${total} complete`;
   document.getElementById("pbar-fill").style.width = total ? (done/total*100)+"%" : "0%";
 
   const el = document.getElementById("list");
   el.innerHTML = list.items.map(it => {
-    const on = !!t[it.id];
+    const on = !!t[tickKey(list.id, it.id)];
     return `
     <div class="item ${on ? "done" : ""}" data-id="${it.id}">
       <div class="item-head">
@@ -115,11 +124,21 @@ function renderList() {
   el.querySelectorAll("[data-check]").forEach(btn => {
     btn.addEventListener("click", e => {
       e.stopPropagation();
-      const id = btn.dataset.check;
-      saveTick(id, !ticks()[id]);
+      const key = tickKey(list.id, btn.dataset.check);
+      const wasComplete = isListComplete(list);
+      saveTick(key, !ticks()[key]);
+      const nowComplete = isListComplete(list);
+      if (!wasComplete && nowComplete && window.confettiBurst) {
+        window.confettiBurst();
+      }
       renderList();
     });
   });
+}
+
+function isListComplete(list) {
+  const t = ticks();
+  return list.items.length > 0 && list.items.every(i => t[tickKey(list.id, i.id)]);
 }
 
 function renderAll() { renderTabs(); renderList(); }
