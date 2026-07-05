@@ -5,12 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Editor | HumCommerce</title>
 <link rel="icon" href="/assets/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css" />
 <script>
   (function(){
     try {
-      var t = localStorage.getItem('humc_theme') || 'light';
-      document.documentElement.setAttribute('data-theme', t);
+      // System default: only set an explicit theme if the user chose one.
+      var t = localStorage.getItem('humc_theme');
+      if (t === 'light' || t === 'dark') {
+        document.documentElement.setAttribute('data-theme', t);
+      }
     } catch(e){}
   })();
 </script>
@@ -18,12 +24,28 @@
 <body>
 <div class="toast-wrap" id="toast-wrap"></div>
 
-<div class="wrap">
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </div>
+    <h3 id="modal-title">Delete this?</h3>
+    <p id="modal-message">This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modal-cancel">Cancel</button>
+      <button class="btn danger-solid" id="modal-confirm">Delete</button>
+    </div>
+  </div>
+</div>
 
-  <div class="topbar">
+<div class="wrap wide">
+
+  <div class="topbar admin-topbar">
     <div class="brand">
-      <div class="logo" role="img" aria-label="HumCommerce"></div>
-      <div class="name">HumCommerce<small>Checklist editor</small></div>
+      <a class="logo-link" href="/">
+        <div class="logo" role="img" aria-label="HumCommerce, go to checklists"></div>
+        <div class="name">HumCommerce<small>Checklist editor</small></div>
+      </a>
     </div>
     <div class="nav-links">
       <span class="lock-badge" title="Protected area">
@@ -76,7 +98,7 @@
 
         <div class="tabs" id="cl-tabs"></div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
+        <div class="action-bar">
           <input class="field" id="cl-meta" placeholder="Project subtitle (owner, reviewer, status)" style="max-width:55%;" />
           <div style="display:flex; gap:8px;">
             <button class="btn ghost" id="cl-add-project">+ Project</button>
@@ -84,7 +106,18 @@
           </div>
         </div>
 
-        <div id="cl-editor"></div>
+        <div id="cl-editor" class="editor-list"></div>
+
+        <div class="danger-section" id="cl-danger" style="display:none;">
+          <p class="danger-title">Danger zone</p>
+          <div class="danger-row">
+          <div class="dz-text">Delete the project <strong id="cl-danger-name"></strong> and all its items. This cannot be undone.</div>
+          <button class="btn danger-solid" id="cl-delete-project">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Delete project
+          </button>
+          </div>
+        </div>
 
         <div class="foot" style="justify-content:flex-end; gap:10px;">
           <a href="/" style="margin-right:auto;">View live checklist</a>
@@ -101,7 +134,7 @@
 
         <div class="tabs" id="faq-tabs"></div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
+        <div class="action-bar">
           <input class="field" id="faq-groupname" placeholder="Group name" style="max-width:55%;" />
           <div style="display:flex; gap:8px;">
             <button class="btn ghost" id="faq-add-group">+ Group</button>
@@ -109,7 +142,18 @@
           </div>
         </div>
 
-        <div id="faq-editor"></div>
+        <div id="faq-editor" class="editor-list"></div>
+
+        <div class="danger-section" id="faq-danger" style="display:none;">
+          <p class="danger-title">Danger zone</p>
+          <div class="danger-row">
+          <div class="dz-text">Delete the group <strong id="faq-danger-name"></strong> and all its entries. This cannot be undone.</div>
+          <button class="btn danger-solid" id="faq-delete-group">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Delete group
+          </button>
+          </div>
+        </div>
 
         <div class="foot" style="justify-content:flex-end; gap:10px;">
           <a href="/faqs/" style="margin-right:auto;">View live FAQs</a>
@@ -120,6 +164,8 @@
 
     </div>
   </div>
+
+  <div class="copyright">© 2026 HumCommerce. All rights reserved.</div>
 </div>
 
 <script>
@@ -133,7 +179,11 @@ function escapeHtml(s) {
 function escapeAttr(s) { return escapeHtml(s); }
 
 document.getElementById('theme-toggle').addEventListener('click', () => {
-  const cur = document.documentElement.getAttribute('data-theme');
+  // Determine what's currently showing (explicit attr, else system preference).
+  let cur = document.documentElement.getAttribute('data-theme');
+  if (!cur) {
+    cur = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
   const next = cur === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next);
   try { localStorage.setItem('humc_theme', next); } catch(e){}
@@ -160,6 +210,25 @@ function toast(message, kind) {
   const to = setTimeout(remove, DURATION);
   el.addEventListener("click", () => { clearTimeout(to); remove(); });
 }
+
+// ---------- custom confirm dialog (no browser confirm) ----------
+let _confirmResolve = null;
+function confirmDialog({ title, message, confirmLabel }) {
+  const overlay = document.getElementById("modal-overlay");
+  document.getElementById("modal-title").textContent = title || "Are you sure?";
+  document.getElementById("modal-message").innerHTML = message || "This action cannot be undone.";
+  document.getElementById("modal-confirm").textContent = confirmLabel || "Delete";
+  overlay.classList.add("open");
+  return new Promise((resolve) => { _confirmResolve = resolve; });
+}
+(function initModal() {
+  const overlay = document.getElementById("modal-overlay");
+  const close = (val) => { overlay.classList.remove("open"); if (_confirmResolve) { _confirmResolve(val); _confirmResolve = null; } };
+  document.getElementById("modal-cancel").addEventListener("click", () => close(false));
+  document.getElementById("modal-confirm").addEventListener("click", () => close(true));
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) close(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && overlay.classList.contains("open")) close(false); });
+})();
 
 // ---------- profile ----------
 function initials(name, email) {
@@ -219,41 +288,95 @@ document.querySelectorAll(".admin-nav-item").forEach(btn => {
   });
 });
 
-// ---------- drag-and-drop ----------
-function enableDrag(container, onReorder) {
-  let dragFrom = null;
-  container.querySelectorAll("[data-idx]").forEach(row => {
+// ---------- drag-and-drop with insertion indicator + FLIP ----------
+// The yellow indicator line shows exactly where the item will land. Rows are
+// re-wired on every render; container-level listeners are wired once.
+function enableDrag(container, onMove) {
+  container._onMove = onMove;
+  if (!container._dragState) container._dragState = { from: null, insertAt: null };
+  const st = container._dragState;
+
+  let indicator = container.querySelector(".drop-indicator");
+  if (!indicator) {
+    indicator = document.createElement("div");
+    indicator.className = "drop-indicator";
+    container.appendChild(indicator);
+  }
+
+  container.querySelectorAll(".drag-item").forEach(row => {
     const handle = row.querySelector(".drag-handle");
     if (!handle) return;
     handle.setAttribute("draggable", "true");
     handle.addEventListener("dragstart", (e) => {
-      dragFrom = parseInt(row.dataset.idx, 10);
+      st.from = parseInt(row.dataset.idx, 10);
       row.classList.add("dragging");
       e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData("text/plain", String(dragFrom));
+      e.dataTransfer.setData("text/plain", "");
     });
     handle.addEventListener("dragend", () => {
       row.classList.remove("dragging");
-      container.querySelectorAll(".drag-over").forEach(r => r.classList.remove("drag-over"));
-    });
-    row.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "move";
-      row.classList.add("drag-over");
-    });
-    row.addEventListener("dragleave", () => row.classList.remove("drag-over"));
-    row.addEventListener("drop", (e) => {
-      e.preventDefault();
-      row.classList.remove("drag-over");
-      const to = parseInt(row.dataset.idx, 10);
-      if (dragFrom !== null && dragFrom !== to) onReorder(dragFrom, to);
-      dragFrom = null;
+      const ind = container.querySelector(".drop-indicator");
+      if (ind) ind.style.display = "none";
+      st.from = null; st.insertAt = null;
     });
   });
+
+  if (!container._dragWired) {
+    container._dragWired = true;
+    container.style.position = "relative";
+    container.addEventListener("dragover", (e) => {
+      const s2 = container._dragState;
+      if (s2.from === null) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      const row = e.target.closest(".drag-item");
+      if (!row || row.classList.contains("dragging")) return;
+      const rect = row.getBoundingClientRect();
+      const before = e.clientY < rect.top + rect.height / 2;
+      const idx = parseInt(row.dataset.idx, 10);
+      s2.insertAt = before ? idx : idx + 1;
+      const contRect = container.getBoundingClientRect();
+      const y = (before ? rect.top : rect.bottom) - contRect.top;
+      const ind = container.querySelector(".drop-indicator");
+      ind.style.display = "block";
+      ind.style.top = (y - 1.5) + "px";
+    });
+    container.addEventListener("drop", (e) => {
+      const s2 = container._dragState;
+      if (s2.from === null || s2.insertAt === null) return;
+      e.preventDefault();
+      let to = s2.insertAt;
+      if (s2.from < to) to--;
+      const ind = container.querySelector(".drop-indicator");
+      if (ind) ind.style.display = "none";
+      if (to !== s2.from) container._onMove(s2.from, to);
+      s2.from = null; s2.insertAt = null;
+    });
+  }
 }
 function moveInArray(arr, from, to) {
   const [x] = arr.splice(from, 1);
   arr.splice(to, 0, x);
+}
+// FLIP: rows glide to their new positions instead of snapping.
+function flipReorder(container, mutateAndRender) {
+  const before = new Map();
+  container.querySelectorAll(".drag-item").forEach(r => {
+    if (r.dataset.key) before.set(r.dataset.key, r.getBoundingClientRect().top);
+  });
+  mutateAndRender();
+  container.querySelectorAll(".drag-item").forEach(r => {
+    const old = before.get(r.dataset.key);
+    if (old == null) return;
+    const dy = old - r.getBoundingClientRect().top;
+    if (!dy) return;
+    r.style.transition = "none";
+    r.style.transform = "translateY(" + dy + "px)";
+    requestAnimationFrame(() => {
+      r.style.transition = "";
+      r.style.transform = "";
+    });
+  });
 }
 
 // =====================================================================
@@ -275,18 +398,19 @@ function clRenderTabs() {
 function clRender() {
   clRenderTabs();
   const p = clProject();
-  if (!p) { document.getElementById("cl-editor").innerHTML = `<div class="notice">No projects yet. Add one to begin.</div>`; document.getElementById("cl-meta").value = ""; return; }
+  if (!p) { document.getElementById("cl-editor").innerHTML = `<div class="notice">No projects yet. Add one to begin.</div>`; document.getElementById("cl-meta").value = ""; document.getElementById("cl-danger").style.display = "none"; return; }
   document.getElementById("cl-meta").value = p.meta || "";
+  p.items.forEach(it => { if (!it._k) it._k = "k" + Math.random().toString(36).slice(2, 8); });
   const el = document.getElementById("cl-editor");
   el.innerHTML = p.items.map((it, i) => `
-    <div class="editor-item drag-item" data-idx="${i}">
+    <div class="editor-item drag-item" data-idx="${i}" data-key="${it._k}">
       <div class="editor-row">
         <span class="drag-handle" title="Drag to reorder">${GRIP}</span>
         <span class="label">Title</span>
         <input class="field it-title" value="${escapeAttr(it.title)}" />
       </div>
       <div class="editor-row" style="align-items:flex-start;">
-        <span class="label" style="margin-left:28px;">Detail</span>
+        <span class="label">Detail</span>
         <textarea class="field it-desc" rows="2">${escapeHtml(it.description || "")}</textarea>
       </div>
       <div class="editor-actions">
@@ -294,14 +418,20 @@ function clRender() {
       </div>
     </div>`).join("");
 
-  el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+  el.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
     clSync();
-    if (!confirm("Delete this item?")) return;
+    const ok = await confirmDialog({ title: "Delete item?", message: "This item will be removed when you save. This cannot be undone.", confirmLabel: "Delete item" });
+    if (!ok) return;
     p.items.splice(+b.dataset.del, 1);
     clRender();
   });
 
-  enableDrag(el, (from, to) => { clSync(); moveInArray(p.items, from, to); clRender(); });
+  enableDrag(el, (from, to) => { clSync(); flipReorder(el, () => { moveInArray(p.items, from, to); clRender(); }); });
+
+  // Danger zone: delete the whole project.
+  const dz = document.getElementById("cl-danger");
+  dz.style.display = "block";
+  document.getElementById("cl-danger-name").textContent = p.name;
 }
 
 function clSync() {
@@ -335,6 +465,22 @@ document.getElementById("cl-add-project").onclick = () => {
 };
 
 document.getElementById("cl-reload").onclick = () => clLoad(true);
+
+document.getElementById("cl-delete-project").onclick = async () => {
+  const p = clProject();
+  if (!p) return;
+  const ok = await confirmDialog({
+    title: "Delete project?",
+    message: `<strong>${escapeHtml(p.name)}</strong> and all of its items will be permanently deleted when you save. This cannot be undone.`,
+    confirmLabel: "Delete project"
+  });
+  if (!ok) return;
+  const idx = CL.data.projects.findIndex(x => x.id === CL.current);
+  if (idx >= 0) CL.data.projects.splice(idx, 1);
+  CL.current = CL.data.projects[0]?.id || null;
+  clRender();
+  toast("Project removed. Save to make it live.", "ok");
+};
 
 document.getElementById("cl-save").onclick = async () => {
   clSync();
@@ -400,18 +546,19 @@ function fqRenderTabs() {
 function fqRender() {
   fqRenderTabs();
   const g = fqGroup();
-  if (!g) { document.getElementById("faq-editor").innerHTML = `<div class="notice">No groups yet. Add one to begin.</div>`; document.getElementById("faq-groupname").value = ""; return; }
+  if (!g) { document.getElementById("faq-editor").innerHTML = `<div class="notice">No groups yet. Add one to begin.</div>`; document.getElementById("faq-groupname").value = ""; document.getElementById("faq-danger").style.display = "none"; return; }
   document.getElementById("faq-groupname").value = g.name || "";
+  g.faqs.forEach(f => { if (!f._k) f._k = "k" + Math.random().toString(36).slice(2, 8); });
   const el = document.getElementById("faq-editor");
   el.innerHTML = g.faqs.map((f, i) => `
-    <div class="editor-item drag-item" data-idx="${i}">
+    <div class="editor-item drag-item" data-idx="${i}" data-key="${f._k}">
       <div class="editor-row" style="align-items:flex-start;">
         <span class="drag-handle" title="Drag to reorder">${GRIP}</span>
         <span class="label">Symptom</span>
         <textarea class="field fq-symptom" rows="2">${escapeHtml(f.symptom || "")}</textarea>
       </div>
       <div class="editor-row" style="align-items:flex-start;">
-        <span class="label" style="margin-left:28px;">Action</span>
+        <span class="label">Action</span>
         <textarea class="field fq-action" rows="2">${escapeHtml(f.action || "")}</textarea>
       </div>
       <div class="editor-actions">
@@ -419,14 +566,19 @@ function fqRender() {
       </div>
     </div>`).join("");
 
-  el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+  el.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
     fqSync();
-    if (!confirm("Delete this entry?")) return;
+    const ok = await confirmDialog({ title: "Delete entry?", message: "This entry will be removed when you save. This cannot be undone.", confirmLabel: "Delete entry" });
+    if (!ok) return;
     g.faqs.splice(+b.dataset.del, 1);
     fqRender();
   });
 
-  enableDrag(el, (from, to) => { fqSync(); moveInArray(g.faqs, from, to); fqRender(); });
+  enableDrag(el, (from, to) => { fqSync(); flipReorder(el, () => { moveInArray(g.faqs, from, to); fqRender(); }); });
+
+  const dz = document.getElementById("faq-danger");
+  dz.style.display = "block";
+  document.getElementById("faq-danger-name").textContent = g.name;
 }
 
 function fqSync() {
@@ -460,6 +612,22 @@ document.getElementById("faq-add-group").onclick = () => {
 };
 
 document.getElementById("faq-reload").onclick = () => fqLoad(true);
+
+document.getElementById("faq-delete-group").onclick = async () => {
+  const g = fqGroup();
+  if (!g) return;
+  const ok = await confirmDialog({
+    title: "Delete group?",
+    message: `<strong>${escapeHtml(g.name)}</strong> and all of its entries will be permanently deleted when you save. This cannot be undone.`,
+    confirmLabel: "Delete group"
+  });
+  if (!ok) return;
+  const idx = FQ.data.groups.findIndex(x => x.id === FQ.current);
+  if (idx >= 0) FQ.data.groups.splice(idx, 1);
+  FQ.current = FQ.data.groups[0]?.id || null;
+  fqRender();
+  toast("Group removed. Save to make it live.", "ok");
+};
 
 document.getElementById("faq-save").onclick = async () => {
   fqSync();

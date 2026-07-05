@@ -1,64 +1,84 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Project checklists | HumCommerce</title>
 <link rel="icon" href="/assets/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css" />
 <script src="/confetti.js" defer></script>
 <script>
   (function(){
     try {
-      var t = localStorage.getItem('humc_theme') || 'light';
-      document.documentElement.setAttribute('data-theme', t);
+      var t = localStorage.getItem('humc_theme');
+      if (t === 'light' || t === 'dark') {
+        document.documentElement.setAttribute('data-theme', t);
+      }
     } catch(e){}
   })();
 </script>
 </head>
 <body>
+
+<header class="site-header">
+  <div class="inner">
+    <div class="topbar">
+      <div class="brand">
+        <a class="logo-link" href="/">
+          <div class="logo on-dark" id="brand-logo" role="img" aria-label="HumCommerce, go to checklists"></div>
+          <div class="name">HumCommerce<small>Hyva CoE Checklists</small></div>
+        </a>
+      </div>
+      <nav class="nav-links">
+        <a class="nav-link active" href="/">Checklists</a>
+        <a class="nav-link" href="/faqs/">Troubleshooting FAQs</a>
+        <button class="toggle" id="theme-toggle" aria-label="Toggle light and dark mode" title="Toggle theme">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </nav>
+    </div>
+    <div class="hero">
+      <p class="eyebrow">Best practices</p>
+      <h1>Project checklists</h1>
+      <p class="lede">Company best practices for the Hyva and Next.js projects. Open any item for detail. Your ticks are saved in this browser only.</p>
+    </div>
+  </div>
+</header>
+
 <div class="wrap">
-
-  <div class="topbar">
-    <div class="brand">
-      <div class="logo" role="img" aria-label="HumCommerce"></div>
-      <div class="name">HumCommerce<small>Hyva CoE Checklists</small></div>
+  <div class="panel">
+    <div class="tabs" id="tabs"></div>
+    <p class="meta" id="meta"></p>
+    <div class="progress-row">
+      <span class="progress" id="progress"></span>
+      <span class="pct-chip" id="pct"></span>
     </div>
-    <div class="nav-links">
-      <a class="nav-link active" href="/">Checklists</a>
-      <a class="nav-link" href="/faqs/">Troubleshooting FAQs</a>
-      <button class="toggle" id="theme-toggle" aria-label="Toggle light and dark mode" title="Toggle theme">
-        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-      </button>
+    <div class="pbar"><span id="pbar-fill"></span></div>
+
+    <div id="list"></div>
+
+    <div class="foot">
+      <span id="stamp"></span>
+      <a href="/admin/">Edit checklist</a>
     </div>
   </div>
 
-  <p class="eyebrow">Best practices</p>
-  <h1>Project checklists</h1>
-  <p class="lede">Company best practices for the Hyva and Next.js projects. Open any item for detail. Your ticks are saved in this browser only.</p>
-
-  <div class="tabs" id="tabs"></div>
-  <p class="meta" id="meta"></p>
-  <p class="progress" id="progress"></p>
-  <div class="pbar"><span id="pbar-fill"></span></div>
-
-  <div id="list"></div>
-
-  <div class="foot">
-    <span id="stamp"></span>
-    <a href="/admin/">Edit checklist</a>
-  </div>
+  <div class="copyright">© 2026 HumCommerce. All rights reserved.</div>
 </div>
 
 <script>
 const CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
 const CHEV = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
 
-// Theme toggle
-const toggle = document.getElementById('theme-toggle');
-toggle.addEventListener('click', () => {
-  const cur = document.documentElement.getAttribute('data-theme');
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  let cur = document.documentElement.getAttribute('data-theme');
+  if (!cur) {
+    cur = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
   const next = cur === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next);
   try { localStorage.setItem('humc_theme', next); } catch(e){}
@@ -71,14 +91,23 @@ function ticks() {
   try { return JSON.parse(localStorage.getItem("humc_ticks") || "{}"); }
   catch (e) { return {}; }
 }
-// Ticks are keyed by "projectId:itemId" because item ids are integers unique
-// only within a project. Without the project prefix, item 1 in one project
-// would share a tick with item 1 in another.
 function tickKey(projectId, itemId) { return projectId + ":" + itemId; }
 function saveTick(key, on) {
   const t = ticks();
   if (on) t[key] = true; else delete t[key];
   localStorage.setItem("humc_ticks", JSON.stringify(t));
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function currentList() { return data.lists.find(l => l.id === current); }
+
+function isListComplete(list) {
+  const t = ticks();
+  return list.items.length > 0 && list.items.every(i => t[tickKey(list.id, i.id)]);
 }
 
 function renderTabs() {
@@ -91,15 +120,12 @@ function renderTabs() {
   );
 }
 
+// Full list build happens ONLY on load and tab switch. Ticking an item never
+// rebuilds the DOM; it updates classes in place (no flicker).
 function renderList() {
-  const list = data.lists.find(l => l.id === current);
+  const list = currentList();
   const t = ticks();
   document.getElementById("meta").textContent = list.meta || "";
-
-  const done = list.items.filter(i => t[tickKey(list.id, i.id)]).length;
-  const total = list.items.length;
-  document.getElementById("progress").textContent = `${done} of ${total} complete`;
-  document.getElementById("pbar-fill").style.width = total ? (done/total*100)+"%" : "0%";
 
   const el = document.getElementById("list");
   el.innerHTML = list.items.map(it => {
@@ -107,55 +133,79 @@ function renderList() {
     return `
     <div class="item ${on ? "done" : ""}" data-id="${it.id}">
       <div class="item-head">
-        <button class="check ${on ? "on" : ""}" aria-label="Toggle" data-check="${it.id}">${CHECK}</button>
+        <button class="check ${on ? "on" : ""}" aria-label="Mark complete" data-check="${it.id}">${CHECK}</button>
         <span class="title">${escapeHtml(it.title)}</span>
-        <span class="chev">${CHEV}</span>
+        <button class="chev-btn" aria-label="Show details" aria-expanded="false">${CHEV}</button>
       </div>
-      <div class="item-body">${escapeHtml(it.description || "")}</div>
+      <div class="item-body-wrap"><div class="item-body"><div class="item-body-inner">${escapeHtml(it.description || "")}</div></div></div>
     </div>`;
   }).join("");
 
-  el.querySelectorAll(".item-head").forEach(head => {
-    head.addEventListener("click", e => {
-      if (e.target.closest(".check")) return;
-      head.parentElement.classList.toggle("open");
+  // Only the chevron toggles details. The rest of the row is not clickable.
+  el.querySelectorAll(".chev-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const item = btn.closest(".item");
+      const open = item.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(open));
     });
   });
+
+  // Surgical tick handler: class toggles + progress update, no re-render.
   el.querySelectorAll("[data-check]").forEach(btn => {
-    btn.addEventListener("click", e => {
-      e.stopPropagation();
+    btn.addEventListener("click", () => {
+      const list = currentList();
       const key = tickKey(list.id, btn.dataset.check);
       const wasComplete = isListComplete(list);
-      saveTick(key, !ticks()[key]);
+      const on = !ticks()[key];
+      saveTick(key, on);
+
+      const item = btn.closest(".item");
+      item.classList.toggle("done", on);
+      btn.classList.toggle("on", on);
+      updateProgress(list);
+
       const nowComplete = isListComplete(list);
-      if (!wasComplete && nowComplete && window.confettiBurst) {
-        window.confettiBurst();
+      if (!wasComplete && nowComplete) {
+        if (window.confettiBurst) window.confettiBurst();
+        wiggleLogo();
       }
-      renderList();
     });
   });
+
+  updateProgress(list);
 }
 
-function isListComplete(list) {
+function updateProgress(list) {
   const t = ticks();
-  return list.items.length > 0 && list.items.every(i => t[tickKey(list.id, i.id)]);
+  const done = list.items.filter(i => t[tickKey(list.id, i.id)]).length;
+  const total = list.items.length;
+  const full = total > 0 && done === total;
+  document.getElementById("progress").textContent = `${done} of ${total} complete`;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const chip = document.getElementById("pct");
+  chip.textContent = pct + "%";
+  chip.classList.toggle("full", full);
+  const fill = document.getElementById("pbar-fill");
+  fill.style.width = pct + "%";
+  fill.classList.toggle("full", full);
+}
+
+function wiggleLogo() {
+  const logo = document.getElementById("brand-logo");
+  if (!logo) return;
+  logo.classList.remove("wiggle");
+  void logo.offsetWidth;
+  logo.classList.add("wiggle");
+  setTimeout(() => logo.classList.remove("wiggle"), 1000);
 }
 
 function renderAll() { renderTabs(); renderList(); }
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
 
 async function load() {
   try {
     const r = await fetch("/api/checklist", { cache: "no-store" });
     const raw = await r.json();
-    // Adapter: the render code below uses lists[].label; map v2 projects[].name
-    // onto that shape so the current UI keeps working without a rewrite.
     data = { lists: (raw.projects || []).map(p => ({ id: p.id, label: p.name, meta: p.meta, items: p.items })) };
-    data.updatedAt = raw.updatedAt;
     current = data.lists[0]?.id;
     if (raw.updatedAt) {
       document.getElementById("stamp").textContent =
