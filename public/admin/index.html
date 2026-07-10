@@ -413,6 +413,10 @@ function clRender() {
         <span class="label">Detail</span>
         <textarea class="field it-desc" rows="2">${escapeHtml(it.description || "")}</textarea>
       </div>
+      <div class="editor-row">
+        <span class="label">Section</span>
+        <input class="field it-section" value="${escapeAttr(it.section || "")}" placeholder="Optional grouping shown on the public page" />
+      </div>
       <div class="editor-actions">
         <button class="icon-btn" data-del="${i}" title="Delete" style="margin-left:auto;color:var(--danger)">${TRASH}</button>
       </div>
@@ -442,6 +446,7 @@ function clSync() {
     if (!p.items[i]) return;
     p.items[i].title = row.querySelector(".it-title").value.trim();
     p.items[i].description = row.querySelector(".it-desc").value.trim();
+    p.items[i].section = row.querySelector(".it-section").value.trim();
   });
 }
 
@@ -449,7 +454,8 @@ document.getElementById("cl-add-item").onclick = () => {
   clSync();
   const p = clProject();
   if (!p) { toast("Add a project first.", "err"); return; }
-  p.items.push({ title: "New item", description: "" });
+  const last = p.items[p.items.length - 1];
+  p.items.push({ title: "New item", description: "", section: last ? (last.section || "") : "" });
   clRender();
 };
 
@@ -490,6 +496,7 @@ document.getElementById("cl-save").onclick = async () => {
     const projects = CL.data.projects.map(p => {
       const out = { name: p.name, meta: p.meta, items: p.items.map(it => {
         const item = { title: it.title, description: it.description };
+        if (it.section) item.section = it.section;
         if (typeof it.id === "number") item.id = it.id;
         return item;
       }) };

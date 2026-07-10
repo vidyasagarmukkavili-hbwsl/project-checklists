@@ -128,9 +128,16 @@ function renderList() {
   document.getElementById("meta").textContent = list.meta || "";
 
   const el = document.getElementById("list");
+  let lastSection = null;
   el.innerHTML = list.items.map(it => {
     const on = !!t[tickKey(list.id, it.id)];
-    return `
+    let header = "";
+    const sec = it.section || "";
+    if (sec !== lastSection) {
+      lastSection = sec;
+      if (sec) header = `<div class="section-title">${escapeHtml(sec)}</div>`;
+    }
+    return header + `
     <div class="item ${on ? "done" : ""}" data-id="${it.id}">
       <div class="item-head">
         <button class="check ${on ? "on" : ""}" aria-label="Mark complete" data-check="${it.id}">${CHECK}</button>

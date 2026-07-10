@@ -568,3 +568,11 @@ input.field:focus, textarea.field:focus { outline: none; border-color: var(--hig
   .wrap.pad-top { padding-top: 42px; }
   .copyright { margin-top: 26px; }
 }
+
+/* Checklist section headers (grouping from the source documents) */
+.section-title {
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--accent); margin: 24px 0 12px; display: flex; align-items: center; gap: 8px;
+}
+.section-title::before { content: ""; width: 18px; height: 2px; background: var(--highlight); }
+#list .section-title:first-child { margin-top: 2px; }
